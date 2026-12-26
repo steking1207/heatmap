@@ -1,10 +1,8 @@
-name: 同步 Strava 並部署 GitHub Pages
+name: 部署 GitHub Pages
 
 on:
   push:
     branches: [main, claude/project-thread-75z3q2]
-  schedule:
-    - cron: "0 20 * * *" # 每天台灣時間 04:00 自動更新
   workflow_dispatch:
 
 permissions:
@@ -20,9 +18,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -43,26 +41,12 @@ jobs:
             echo "inbox 沒有新檔案"
           fi
 
-      - name: 從 Strava 抓取活動
-        env:
-          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
-          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
-          STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
-          PRIVACY_TRIM_M: ${{ vars.PRIVACY_TRIM_M || '100' }}
-        run: |
-          if [ -z "$STRAVA_REFRESH_TOKEN" ]; then
-            echo "::notice::尚未設定 Strava secrets，網站會顯示示範資料。"
-          else
-            # 抓取失敗（例如 Strava API 權限問題）時不阻擋部署，網站仍會顯示匯入的資料
-            python scripts/fetch_strava.py || echo "::warning::Strava API 抓取失敗，這次只部署匯入的資料。請查看上方錯誤訊息。"
-          fi
-
       - name: 加上版本號，避免瀏覽器混用新舊檔案
         run: sed -i "s/__V__/${GITHUB_SHA::8}/g" site/index.html
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
@@ -74,4 +58,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

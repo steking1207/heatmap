@@ -8,7 +8,7 @@
 - 路線重疊越多次越亮，和 Strava 熱圖一樣的效果，但全部在瀏覽器端用 Canvas 繪製
 - 可直接把 GPX 檔拖進網頁臨時檢視（不會上傳）
 - 點地圖上的路線可選擇單一活動，播放 3D 鳥瞰（鏡頭沿路線飛行、拖曳、旋轉、縮放後鏡頭停止跟隨，按「跟隨」恢復、地形起伏、高度剖面與累積爬升）。地形來自 AWS Terrain Tiles、衛星影像來自 Esri，都不需要 API key
-- GitHub Actions 每天自動從 Strava 同步一次
+- 每次推送到 repo（例如在 `inbox/` 上傳新活動）時，GitHub Actions 自動匯入並重新部署
 
 還沒設定 Strava 之前，網站會顯示示範資料。
 
@@ -17,6 +17,8 @@
 ### 1. 開啟 GitHub Pages
 
 Repo → **Settings → Pages → Build and deployment → Source** 選 **GitHub Actions**。
+
+> 第 2～5 步（Strava API）目前不會自動執行：Strava API 已改為訂閱者限定，部署 workflow 也已拿掉每日排程和 API 抓取。資料請改用下方「從匯出檔匯入」。以下步驟保留給有訂閱、想在自己電腦手動執行 `scripts/fetch_strava.py` 的情況。
 
 ### 2. 建立 Strava API 應用程式
 
@@ -49,7 +51,7 @@ Repo → **Settings → Secrets and variables → Actions → New repository sec
 
 ### 5. 執行部署
 
-**Actions → 同步 Strava 並部署 GitHub Pages → Run workflow**。之後每天台灣時間 04:00 會自動更新。
+**Actions → 部署 GitHub Pages → Run workflow**。之後每次推送到 repo 都會自動重新部署。
 
 ## 從匯出檔匯入（不需要 Strava API）
 
